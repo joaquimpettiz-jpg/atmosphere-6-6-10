@@ -1,0 +1,21 @@
+neutron_helm_values:
+  conf:
+    neutron:
+      DEFAULT:
+        global_physnet_mtu: 9000
+    plugins:
+      ml2_conf:
+        ml2:
+          tenant_network_types: geneve 
+          type_drivers: flat,gre,vlan,geneve,vxlan
+        ml2_type_geneve:
+          vni_ranges: "10000:20000"
+        ml2_type_vlan:
+        # Redundante com neutron_network_vlan_ranges acima, mantido aqui
+        # apenas para deixar explícito o range de VLAN também na seção
+        # nativa do ml2_conf.ini, caso a variável de atalho mude de nome
+        # em versões futuras da collection.
+         network_vlan_ranges: "external:100:2000"
+        ovn:
+          ovn_metadata_enabled: true
+          enable_distributed_floating_ip: True

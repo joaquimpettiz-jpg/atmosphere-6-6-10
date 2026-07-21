@@ -1,0 +1,26 @@
+# --- Plugin ML2 / tipos de rede ---
+neutron_ml2_type_drivers: "flat,vlan,geneve"
+neutron_ml2_tenant_network_types: "geneve"
+
+# --- Redes provider/externas em VLAN ---
+# physnet1 é o nome lógico do "physical network" mapeado para a bridge br-provider
+neutron_network_vlan_ranges: "physnet1:252:299"
+
+neutron_ovn_bridge_mappings:
+  physnet1: br-provider
+
+# bond1 é conectado como trunk à bridge br-provider — o OVN cuida da
+# tag/untag de VLAN por rede provider criada (--provider-segment).
+neutron_ovn_bridge_interfaces:
+  - bridge: br-provider
+    interface: bond1
+
+# --- Overlay Geneve (tráfego leste-oeste entre tenants) ---
+# IP de encapsulamento do OVN: usa a VLAN dedicada com MTU 9000
+neutron_ovn_encapsulation_interface: bond1.251
+
+# MTU global do Neutron/Nova (deve refletir a MTU real disponível na VLAN
+# dedicada ao overlay, descontando o overhead do Geneve)
+neutron_global_physnet_mtu: 9000
+neutron_ovn_geneve_max_header_size: 38
+

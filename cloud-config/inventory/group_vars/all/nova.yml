@@ -1,0 +1,46 @@
+# cloud-config/inventory/group_vars/all/nova.yml
+#
+# Overcommitment de CPU (20:1) e memória (10:1), e CPU model custom (Skylake)
+# para todas as instâncias criadas nos compute nodes.
+
+nova_helm_values:
+  conf:
+    nova:
+      DEFAULT:
+        # Overcommit de CPU: 20 vCPUs virtuais para cada 1 vCPU físico
+        cpu_allocation_ratio: "20.0"
+        # Overcommit de memória: 10x a RAM física reportada como disponível
+        ram_allocation_ratio: "10.0"
+        # Não solicitado, mas geralmente definido junto — deixe comentado se
+        # quiser manter o padrão (1.0, sem overcommit de disco):
+        # disk_allocation_ratio: "1.0"
+
+      libvirt:
+        # cpu_mode "custom" expõe um modelo de CPU específico para as VMs,
+        # em vez de "host-model"/"host-passthrough" (que herdam a CPU física
+        # real do compute node)
+        cpu_mode: custom
+        # Ajuste o nome exato do modelo conforme o que o libvirt/QEMU do seu
+        # compute node suporta (verifique com o comando abaixo em kvm1/kvm2):
+        #   virsh cpu-models x86_64 | grep -i skylake
+        # Os nomes mais comuns são "Skylake-Client" (desktop/notebook) ou
+        # "Skylake-Server" (Xeon Scalable) — ajuste conforme o hardware real.
+        cpu_models: Skylake-Server-noTSX-IBRS
+
+# --- IMPORTANTE: verificação de compatibilidade de hardware ---
+# cpu_mode "custom" com um modelo específico só funciona se a CPU física dos
+# compute nodes (kvm1/kvm2) suportar TODAS as features daquele modelo. Se o
+# hardware for mais antigo que Skylake, o QEMU/libvirt vai falhar ao criar a
+# instância (erro de "unsupported guest CPU feature"). Confirme antes de
+# aplicar:
+#
+#   ssh ubuntu@kvm1.cloud.suaempresa.com
+#   virsh -c qemu:///system domcapabilities | grep -A2 "mode='custom'"
+#   virsh -c qemu:///system cpu-compare --file <(virsh -c qemu:///system \
+#     cpu-models x86_64 | grep -i skylake) 2>/dev/null || \
+#     lscpu | grep -i "model name"
+#
+# Se os compute nodes tiverem gerações de CPU diferentes entre si (kvm1 e
+# kvm2 não são idênticos), considere sobrescrever esse bloco apenas em
+# group_vars/computes/nova.yml com o menor denominador comum entre eles, ou
+# use "host-model" em vez de "custom" para portabilidade máxima entre nós.

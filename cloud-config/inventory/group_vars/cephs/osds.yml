@@ -1,0 +1,3 @@
+ceph_osd_devices:
+- /dev/sdc
+- /dev/sdd

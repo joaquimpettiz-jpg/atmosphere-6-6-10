@@ -1,0 +1,3 @@
+openstack_helm_ingress_wildcard_domain: golden.cloud
+cluster_issuer_type: self-signed
+

@@ -1,0 +1,5 @@
+kubernetes_hostname: atmosphere-kube.golden.cloud
+kubernetes_keepalived_vip: 10.0.6.200
+kubernetes_keepalived_vrid: 42
+kubernetes_keepalived_interface: bond0
+cilium_ipv4_cidr: 172.16.0.0/16
